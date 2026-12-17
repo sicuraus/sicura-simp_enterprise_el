@@ -255,17 +255,14 @@ class simp_enterprise_el::users (
 
   $sa_login_users.each |$key, $value| {
     unless defined(User[$key]) {
-      $user_params = $value.reduce({}) |$memo, $param| { # lint:ignore:manifest_whitespace_opening_brace_before
-        $this_key = $param[0] ? {
-          'gecos' => 'comment',
-          'dir'   => 'home',
-          default => $param[0],
-        }
-        if $this_key == 'passwd' {
-          $memo
-        } else {
-          $memo + { $this_key => $param[1] }
-        }
+      # Name the attributes explicitly.  The fact entry is account state, not
+      # resource parameters: it can carry keys the `user` type does not have
+      # (the shadow fields, for one), and any of them would fail the compile.
+      $user_params = {
+        'uid'     => $value['uid'],
+        'gid'     => $value['gid'],
+        'comment' => $value['gecos'],
+        'home'    => $value['dir'],
       }
 
       $user_noop = $sa_nologin ? {

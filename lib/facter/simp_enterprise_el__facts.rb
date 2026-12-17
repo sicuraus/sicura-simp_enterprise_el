@@ -121,9 +121,13 @@ Facter.add('simp_enterprise_el__facts') do
       unless user[:uid] < 1000 || user[:shell] == '/sbin/nologin'
         sp = shadow_by_name[user[:name]]
         next if sp.nil?
-        user[:password_expiration] = sp[:expire]
-        user[:password_inactive] = sp[:inact]
-        retval['non_system_users'] << user
+        # The shadow fields belong to `non_system_users` only.  Add them to a
+        # copy: `user` is already in `users` (and in the memoized passwd list),
+        # and the users class passes those entries on to `user` resources.
+        retval['non_system_users'] << user.merge(
+          password_expiration: sp[:expire],
+          password_inactive: sp[:inact],
+        )
       end
 
       # Check for duplicate usernames

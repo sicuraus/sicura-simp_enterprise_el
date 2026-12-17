@@ -11,19 +11,20 @@
 #
 # Every directory is always reported, as true or false: compliance_markup keeps
 # a check whose confine fact is absent, so a missing key would not drop it.
-
-SIMP_ENTERPRISE_EL__AUDIT_RULE_DIRS = [
-  '/usr/lib/polkit-1',
-  '/usr/libexec/dbus-1',
-  '/usr/libexec/openssh',
-  '/usr/libexec/sssd',
-  '/usr/libexec/utempter',
-].freeze
+#
+# The list is a local, not a top-level constant: Facter loads this file once
+# per module path it finds it on, and redefining a constant warns each time.
 
 Facter.add('simp_enterprise_el__audit_rule_dirs') do
   confine kernel: 'Linux'
 
   setcode do
-    SIMP_ENTERPRISE_EL__AUDIT_RULE_DIRS.to_h { |dir| [dir, File.directory?(dir)] }
+    [
+      '/usr/lib/polkit-1',
+      '/usr/libexec/dbus-1',
+      '/usr/libexec/openssh',
+      '/usr/libexec/sssd',
+      '/usr/libexec/utempter',
+    ].to_h { |dir| [dir, File.directory?(dir)] }
   end
 end
